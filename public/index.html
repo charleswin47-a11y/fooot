@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b110d">
+  <title>Football Manager Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/competition.js" defer></script>
+  <script src="/market.js" defer></script>
+  <script src="/management.js" defer></script>
+  <script src="/club-hub.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Football Manager Online">
+      <span class="brand-mark">F</span><span>FOOTBALL <b>MANAGER</b></span>
+    </a>
+    <div id="account-bar" class="account-bar hidden">
+      <span id="welcome-user"></span>
+      <button id="logout-button" class="button button-quiet" type="button">Sair</button>
+    </div>
+  </header>
+  <main>
+    <nav id="game-nav" class="game-nav hidden" aria-label="Menu do jogo">
+      <button type="button" class="active" data-view="#dashboard-view">Painel</button>
+      <button type="button" data-view="#team-view">Ver meu time</button>
+      <button type="button" data-view="#leagues-view">Ligas</button>
+      <button type="button" data-view="#matches-view">Central de Jogos</button>
+      <button type="button" data-view="#market-view">Mercado</button>
+      <button type="button" data-view="#club-hub-view">Gestão do Clube</button>
+      <button type="button" data-view="#finance-view">Finanças</button>
+      <button type="button" data-view="#calendar-view">Calendário</button>
+      <button type="button" data-view="#stats-view">Estatísticas</button>
+    </nav>
+    <section class="game-screen hidden" id="club-hub-view"></section>
+    <section class="game-screen hidden" id="calendar-view"></section>
+    <section class="game-screen hidden" id="stats-view"></section>
+    <section class="game-screen hidden" id="market-view"></section>
+    <section class="game-screen hidden" id="finance-view"></section>
+    <section id="auth-view" class="auth-layout">
+      <div class="hero-copy">
+        <p class="eyebrow">SEU FUTEBOL. SUAS REGRAS.</p>
+        <h1>Uma carreira.<br><span>Um universo inteiro.</span></h1>
+        <p>Construa seu clube, monte seu elenco e conquiste o futebol ao lado de outros treinadores.</p>
+        <div class="hero-tags"><span>Carreira de manager</span><span>Partidas táticas</span><span>Ligas ao vivo</span></div>
+      </div>
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-auth-mode="login" type="button">Entrar</button>
+          <button class="auth-tab" data-auth-mode="register" type="button">Criar conta</button>
+        </div>
+        <h2 id="auth-title">Bem-vindo de volta</h2>
+        <p id="auth-caption" class="muted">Continue sua jornada no futebol.</p>
+        <form id="auth-form">
+          <label id="username-label" class="hidden">Nome de usuário<input name="username" autocomplete="username" minlength="3" maxlength="20"></label>
+          <label>E-mail<input name="email" type="email" autocomplete="email" required></label>
+          <label>Senha<input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+          <button id="auth-submit" class="button button-primary full" type="submit">Entrar no jogo <span>→</span></button>
+        </form>
+        <p id="auth-error" class="form-error" role="alert"></p>
+        <p class="auth-note">Seu progresso fica salvo no seu próprio universo.</p>
+      </div>
+    </section>
+
+    <section id="onboarding-view" class="setup-view hidden">
+      <div class="section-heading">
+        <p class="eyebrow">BEM-VINDO AO FMO · COMO O JOGO FUNCIONA</p>
+        <h1>Seu clube.<br><span>Suas decisões.</span></h1>
+        <p>Entenda os 4 passos da sua carreira de treinador antes de entrar em campo.</p>
+      </div>
+      <div class="onboarding-grid">
+        <div class="onboarding-guide">
+          <div class="guide-step">
+            <span class="guide-num">01</span>
+            <div>
+              <strong>Crie ou assuma um clube</strong>
+              <p>Comece do zero com ₡10 milhões, escolhendo nome, cidade, estádio e cores, ou assuma um time disponível.</p>
+            </div>
+          </div>
+          <div class="guide-step">
+            <span class="guide-num">02</span>
+            <div>
+              <strong>Escale e defina a tática</strong>
+              <p>Em <b>Ver meu time</b>, escolha a formação, arraste jogadores, defina capitão e cobradores de falta, pênalti e escanteio.</p>
+            </div>
+          </div>
+          <div class="guide-step">
+            <span class="guide-num">03</span>
+            <div>
+              <strong>Dispute ligas e partidas ao vivo</strong>
+              <p>Jogue a <b>Liga Geral</b> (online com outros managers) e sua <b>Liga Pessoal</b> (1ª e 2ª divisão) com substituições, cartões, lesões e velocidade ajustável.</p>
+            </div>
+          </div>
+          <div class="guide-step">
+            <span class="guide-num">04</span>
+            <div>
+              <strong>Mercado, Base, Olheiro e Treino</strong>
+              <p>Negocie atletas das Séries A e B, envie o <b>Olheiro Geral</b> por posição, suba ou venda joias da <b>Base Sub-20</b>, ajuste treinos e assine patrocínios.</p>
+            </div>
+          </div>
+        </div>
+        <form id="career-form" class="setup-card">
+          <p class="eyebrow">PERFIL DO MANAGER</p>
+          <h2>Criar treinador</h2>
+          <p class="muted">Preencha seus dados para iniciar sua jornada.</p>
+          <label>Seu treinador<input name="trainerName" maxlength="40" placeholder="Ex.: Carlos Mendes" required></label>
+          <label>Nacionalidade<input name="nationality" maxlength="40" placeholder="Ex.: Brasil" required></label>
+          <button class="button button-primary full" type="submit">Começar minha carreira <span>→</span></button>
+          <p id="career-error" class="form-error" role="alert"></p>
+        </form>
+      </div>
+    </section>
+
+    <section id="dashboard-view" class="dashboard hidden">
+      <div class="dashboard-heading">
+        <div><p id="dashboard-season" class="eyebrow">LIGA GERAL · TEMPORADA</p><h1>Meu <span>clube</span></h1></div>
+        <div id="season-pill" class="season-pill"><span class="live-dot"></span> TEMPORADA EM ANDAMENTO</div>
+      </div>
+      <div class="dashboard-hero">
+        <section class="panel club-panel">
+          <div class="panel-heading"><div><p class="eyebrow">PATRIMÔNIO</p><h2>Saldo do clube</h2></div><span id="club-balance" class="money"></span></div>
+          <div id="club-content"></div>
+        </section>
+        <article class="career-card trainer-card">
+          <div class="card-topline"><span class="tag">TREINADOR</span><span id="trainer-meta" class="muted"></span></div>
+          <h2 id="trainer-name"></h2>
+          <div class="career-stats"><div><strong id="trainer-xp">0</strong><small>XP</small></div><div><strong id="trainer-reputation">0</strong><small>REPUTAÇÃO</small></div><div><strong id="trainer-coins">₡0</strong><small>MOEDAS</small></div></div>
+          <div id="club-panel"></div>
+        </article>
+      </div>
+      <div class="choices" id="shortcuts"><button data-go="matches">Acompanhar jogos</button><button data-go="leagues">Ver classificação</button><button data-go="market">Comprar ou vender</button></div><div class="content-grid">
+        <section class="panel match-panel">
+          <div class="panel-heading"><div><p class="eyebrow">CALENDÁRIO OFICIAL</p><h2>Próximas partidas</h2></div><span class="tag">LIGA GERAL</span></div>
+          <label class="tactic-select">Plano tático<select id="match-tactic"><option value="balanced">Equilibrado</option><option value="attacking">Ofensivo</option><option value="defensive">Defensivo</option><option value="possession">Posse de bola</option><option value="counter">Contra-ataque</option></select></label>
+          <div id="fixture-list" class="fixture-list"></div>
+          <div id="match-result" class="match-result hidden"></div>
+          <div id="recent-matches" class="recent-matches"></div>
+        </section>
+        <section class="panel roster-panel">
+          <div class="panel-heading"><div><p class="eyebrow">SEU ELENCO</p><h2>Jogadores</h2></div><span id="roster-count" class="muted"></span></div>
+          <div class="table-wrap"><table><thead><tr><th>JOGADOR</th><th>POS</th><th>IDADE</th><th>OVR</th><th>POT</th></tr></thead><tbody id="roster-body"></tbody></table></div>
+        </section>
+        <section class="panel news-panel">
+          <div class="panel-heading"><div><p class="eyebrow">BOLETIM INTERNO</p><h2>Notícias e alertas</h2></div><span class="tag">CLUBE</span></div>
+          <div id="club-news-feed" class="news-feed"></div>
+        </section>
+        <section class="panel standings-panel">
+          <div class="panel-heading"><div><p class="eyebrow">CLASSIFICAÇÃO AO VIVO</p><h2 id="standings-title">Liga Geral</h2></div><span class="live-label"><span class="live-dot"></span> ATUALIZAÇÃO EM TEMPO REAL</span></div>
+          <div class="table-wrap">
+            <table class="standings-table">
+              <thead><tr><th>#</th><th>CLUBE</th><th>PJ</th><th>V</th><th>E</th><th>D</th><th>SG</th><th>PTS</th></tr></thead>
+              <tbody id="standings-body"><tr><td colspan="8" class="muted">Carregando classificação...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="panel league-panel">
+          <div class="panel-heading"><div><p class="eyebrow">COMPITA COM AMIGOS</p><h2>Ligas privadas</h2></div><span class="tag">SOCIAL</span></div>
+          <form id="league-create-form" class="inline-form"><input name="name" placeholder="Nome da nova liga" maxlength="40" required><button class="button button-secondary" type="submit">Criar liga</button></form>
+          <form id="league-join-form" class="inline-form"><input name="inviteCode" placeholder="Código de convite" maxlength="8" required><button class="button button-quiet" type="submit">Entrar</button></form>
+          <div id="league-list" class="league-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="team-view" class="game-screen hidden">
+      <div class="screen-heading"><div><p class="eyebrow">ELENCO E TÁTICA</p><h1>Ver meu time</h1><p class="muted">Escolha a formação e seus 11 titulares. Reservas continuam disponíveis no banco.</p></div></div>
+      <div id="team-summary" class="team-summary"></div>
+      <div class="team-layout">
+        <section class="panel team-panel">
+          <form id="team-lineup-form">
+            <div class="panel-heading"><div><p class="eyebrow">ESCALAÇÃO PRINCIPAL</p><h2 id="team-club-name">Carregando clube...</h2></div>
+              <label class="formation-picker">Formação<select id="team-formation" name="formation"><option>4-4-2</option><option>4-3-3</option><option>3-5-2</option></select></label>
+            </div>
+            <div id="lineup-slots" class="lineup-slots"></div>
+            <div id="duties" class="controls"></div><p class="muted">Arraste para trocar. O aviso <b>(!)</b> indica improvisação com perda de rendimento. Lesões reduzem o desempenho conforme a gravidade.</p><div class="team-save-row"><button type="button" class="button button-quiet" id="reset-team">Restaurar salvos</button><p id="team-feedback" class="form-error" role="status"></p><button class="button button-primary" type="submit">Salvar escalação</button></div>
+          </form>
+        </section>
+        <section class="panel bench-panel">
+          <div class="panel-heading"><div><p class="eyebrow">ESCALAR • ESCOLHA QUEM SAI</p><h2>Reservas</h2></div><span id="team-roster-count" class="muted"></span></div>
+          <div id="bench-list" class="bench-list"></div>
+          <div class="squad-header">
+            <h2>Elenco completo</h2>
+            <select aria-label="Filtrar elenco" id="squad-filter"><option value="">Todos</option><option value="GK">Goleiros</option><option value="DEF">Defensores</option><option value="MID">Meio-campo</option><option value="FWD">Atacantes</option><option value="starter">Titulares</option><option value="bench">Reservas</option><option value="loan">Emprestados</option><option value="injury">Lesionados</option><option value="fullback">Laterais</option></select>
+          </div>
+          <div id="squad-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="leagues-view" class="game-screen hidden">
+      <div class="screen-heading"><div><p class="eyebrow">COMPETIÇÕES</p><h1>Ligas</h1><p class="muted">A Liga Geral é compartilhada. Sua Liga Pessoal tem clubes de IA, calendário e divisões próprias.</p></div></div>
+      <section class="panel standings-panel">
+        <div class="panel-heading"><div><p class="eyebrow">UNIVERSO ONLINE</p><h2>Liga Geral</h2></div><span class="live-label"><span class="live-dot"></span> AO VIVO</span></div>
+        <div id="general-league-detail" class="league-table-groups"></div>
+      </section>
+      <div class="division-grid">
+        <section class="panel"><div class="panel-heading"><div><p class="eyebrow">SEU UNIVERSO · TEMPORADA <span id="personal-season-number">1</span></p><h2>1ª divisão</h2></div><span class="tag">ACESSO / REBAIXAMENTO</span></div><div id="personal-division-one"></div></section>
+        <section class="panel"><div class="panel-heading"><div><p class="eyebrow">SUA LIGA PESSOAL</p><h2>2ª divisão</h2></div><span class="tag tag-blue">LIGA PESSOAL</span></div><div id="personal-division-two"></div></section>
+      </div>
+      <section class="panel personal-calendar-panel">
+        <div class="panel-heading"><div><p class="eyebrow">CALENDÁRIO DA SUA LIGA</p><h2>Rodadas pessoais</h2></div><span id="personal-club-division" class="tag"></span></div>
+        <div id="personal-fixtures-list" class="fixture-list"></div><h2>Histórico de temporadas</h2><div id="history"></div>
+      </section>
+    </section>
+
+    <section id="matches-view" class="game-screen hidden">
+      <div class="screen-heading"><div><p class="eyebrow">ACOMPANHAMENTO DE PARTIDAS</p><h1>Central de Jogos</h1><p class="muted">Acompanhe partidas ao vivo, partidas marcadas e resultados das duas competições.</p></div>
+        <div class="matches-head-controls">
+          <label class="speed-picker">Velocidade<select id="match-speed-select"><option value="complete">Completo (Calmo)</option><option value="normal">Normal</option><option value="fast">Rápido</option><option value="instant">Instantâneo</option></select></label>
+          <button id="matches-refresh" class="button button-quiet" type="button">Atualizar</button>
+        </div>
+      </div>
+      <div id="touchline"></div><section id="match-detail" class="panel match-detail hidden"></section><section class="panel matches-panel">
+        <div id="match-counts" class="choices"></div><div class="match-filters">
+          <label>Status<select id="match-status-filter"><option value="all">Todos</option><option value="live">Ao vivo</option><option value="scheduled">Agendados</option><option value="finished">Finalizados</option></select></label>
+          <label>Competição<select id="match-competition-filter"><option value="all">Todas</option><option value="general">Liga Geral</option><option value="private">Ligas privadas</option><option value="personal">Liga Pessoal</option></select></label>
+        </div>
+        <div id="matches-list" class="matches-list"></div>
+      </section>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <dialog id="league-dialog" class="league-dialog">
+    <div class="dialog-heading"><div><p class="eyebrow">LIGA PRIVADA</p><h2 id="dialog-league-name"></h2></div><button id="dialog-close" class="button button-quiet" type="button">Fechar</button></div>
+    <details id="private-table"></details><div id="chat-messages" class="chat-messages"></div>
+    <form id="chat-form" class="inline-form"><input name="message" maxlength="500" placeholder="Escreva uma mensagem..." required><button class="button button-primary" type="submit">Enviar</button></form>
+  </dialog>
+  <dialog id="market-dialog" class="league-dialog market-dialog">
+    <div class="dialog-heading"><div><p id="market-modal-eyebrow" class="eyebrow">NEGOCIAÇÃO</p><h2 id="market-modal-title"></h2></div><button id="market-modal-close" class="button button-quiet" type="button">Cancelar</button></div>
+    <p id="market-modal-sub" class="muted"></p>
+    <form id="market-modal-form" class="market-modal-form">
+      <div id="market-modal-fields" class="market-modal-fields"></div>
+      <p id="market-modal-note" class="small-note"></p>
+      <div class="market-modal-actions">
+        <button id="market-modal-cancel" class="button button-quiet" type="button">Cancelar</button>
+        <button id="market-modal-submit" class="button button-primary" type="submit">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="player-dialog" class="league-dialog player-dialog">
+    <div class="dialog-heading">
+      <div><p id="player-modal-eyebrow" class="eyebrow">FICHA DO ATLETA</p><h2 id="player-modal-name"></h2></div>
+      <button id="player-modal-close" class="button button-quiet" type="button">Fechar</button>
+    </div>
+    <div id="player-modal-body"></div>
+  </dialog>
+</body>
+</html>
